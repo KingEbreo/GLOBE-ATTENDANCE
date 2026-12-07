@@ -1,0 +1,2246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <title>Employee Attendance Tracker • SM City Batangas</title>
+  <link rel="icon" type="image/png" href="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRmkpgS4CgnrFTTmMHUuJJVPjaQl6VwzDWzW2s3J-MvY2iPr2ByRQlJoX6y&s=10">
+  <link rel="shortcut icon" href="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRmkpgS4CgnrFTTmMHUuJJVPjaQl6VwzDWzW2s3J-MvY2iPr2ByRQlJoX6y&s=10">
+  <link rel="apple-touch-icon" href="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRmkpgS4CgnrFTTmMHUuJJVPjaQl6VwzDWzW2s3J-MvY2iPr2ByRQlJoX6y&s=10">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    :root {
+      --ink: #182230;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --blue: #2457d6;
+      --bg: #f4f7fb;
+      --green: #166534;
+      --red: #991b1b;
+      --amber: #92400e;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='140' viewBox='0 0 200 140'%3E%3Cg transform='translate(20, 42)' opacity='0.11'%3E%3Ccircle cx='30' cy='30' r='26' fill='none' stroke='%232457d6' stroke-width='3.5'/%3E%3Cellipse cx='30' cy='30' rx='13' ry='26' fill='none' stroke='%232457d6' stroke-width='3'/%3E%3Cpath d='M6 20 Q30 32 54 20' fill='none' stroke='%232457d6' stroke-width='3'/%3E%3Cpath d='M6 40 Q30 28 54 40' fill='none' stroke='%232457d6' stroke-width='3'/%3E%3Ctext x='66' y='40' font-family='Arial, Helvetica, sans-serif' font-weight='700' font-size='28' fill='%232457d6'%3EGlobe%3C/text%3E%3C/g%3E%3C/svg%3E");
+      background-repeat: repeat;
+      background-size: 200px 140px;
+      color: var(--ink);
+      font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      -webkit-text-size-adjust: 100%;
+      min-height: 100vh;
+    }
+    header { background: #14233b; color: #fff; padding: 20px 16px; }
+    header .wrap {
+      max-width: 1100px;
+      margin: auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    main { max-width: 1100px; margin: auto; padding: 16px 14px 48px; }
+    h1 { margin: 0 0 4px; font-size: 24px; line-height: 1.25; }
+    h2 { margin: 0 0 6px; font-size: 20px; }
+    header p { margin: 0; color: #cbd5e1; font-size: 14px; }
+    .header-qr-btn {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.2s ease;
+    }
+    .header-qr-btn:hover { background: rgba(255, 255, 255, 0.24); }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    button, input, select, textarea { font: inherit; }
+    .tab, .primary, .secondary {
+      border: 0;
+      border-radius: 10px;
+      padding: 12px 14px;
+      min-height: 46px;
+      font-weight: 600;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .tab { background: #e2e8f0; color: #334155; font-size: 14px; padding: 10px 8px; }
+    .tab.active, .primary { background: var(--blue); color: #fff; }
+    .primary:disabled, .secondary:disabled { opacity: 0.6; cursor: not-allowed; }
+    .card {
+      background: #ffffff;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 4px 16px #0f172a0a;
+    }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 14px; }
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 12px;
+      min-height: 46px;
+      font-size: 16px;
+      background: #fff;
+      color: var(--ink);
+    }
+    input[readonly] { background: #f1f5f9; color: #475569; }
+    textarea { min-height: 76px; resize: vertical; }
+    .wide { grid-column: 1 / -1; }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+    .actions .primary { width: 100%; font-size: 16px; min-height: 50px; }
+    .secondary { background: #e8eefc; color: #1d4ed8; font-size: 14px; }
+    .hint, .muted { color: var(--muted); font-size: 13px; }
+    .notice { display: none; padding: 12px 14px; border-radius: 10px; margin: 14px 0; font-size: 14px; word-break: break-word; }
+    .success { background: #dcfce7; color: var(--green); }
+    .error { background: #fee2e2; color: var(--red); }
+    .warning-banner {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #f59e0b;
+      padding: 12px 14px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .setup-bar {
+      background: #eff6ff;
+      border: 1px solid #93c5fd;
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 16px;
+      margin-bottom: 16px;
+    }
+    .setup-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+    .setup-row input {
+      flex: 1 1 260px;
+      min-height: 42px;
+      font-size: 14px;
+      padding: 8px 12px;
+    }
+    .setup-row button {
+      min-height: 42px;
+      padding: 8px 16px;
+      font-size: 14px;
+    }
+    .hidden { display: none !important; }
+    .visually-hidden-input {
+      position: fixed;
+      top: -9999px;
+      left: -9999px;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+    }
+    .dash-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
+    .dash-controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .stat-card { background: #f8fafc; border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+    .stat-label { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
+    .stat-val { font-size: 22px; font-weight: 700; color: var(--ink); margin-top: 4px; }
+    .stat-card.ok .stat-val { color: var(--green); }
+    .stat-card.warn .stat-val { color: var(--amber); }
+    .table-wrap { overflow: auto; margin-top: 16px; }
+    table { border-collapse: collapse; width: 100%; min-width: 1020px; }
+    th, td { text-align: left; padding: 11px 12px; border-bottom: 1px solid var(--line); font-size: 13px; vertical-align: top; }
+    th { background: #f8fafc; }
+    .empty { text-align: center; padding: 24px; color: var(--muted); }
+    .verify-box { border: 1px solid var(--line); border-radius: 12px; padding: 14px; background: #f8fafc; }
+    .privacy-box { border: 1px solid #cbd5e1; border-radius: 12px; padding: 14px; background: #f8fafc; font-size: 13px; color: var(--ink); }
+    .consent-label { display: flex; align-items: flex-start; gap: 10px; margin: 0; font-weight: 500; cursor: pointer; line-height: 1.45; }
+    .consent-label input[type="checkbox"] { width: 20px; height: 20px; min-height: 20px; margin-top: 2px; flex-shrink: 0; accent-color: var(--blue); }
+    .cam-frame {
+      position: relative;
+      width: 100%;
+      max-width: 360px;
+      aspect-ratio: 4 / 3;
+      background: #0f172a;
+      border-radius: 10px;
+      overflow: hidden;
+      margin: 8px auto 0;
+    }
+    .cam-frame video, .cam-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .cam-frame video { transform: scaleX(-1); -webkit-transform: scaleX(-1); }
+    .cam-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+    .cam-actions .secondary { flex: 1 1 auto; text-align: center; }
+    .loc-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      background: #e2e8f0;
+      color: #334155;
+      margin-top: 8px;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    .loc-pill.ok { background: #dcfce7; color: var(--green); }
+    .loc-pill.warn { background: #fef3c7; color: var(--amber); }
+    .loc-pill.err { background: #fee2e2; color: var(--red); }
+    .pulse-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; animation: pulse 1.4s infinite ease-in-out; flex-shrink: 0; }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.75); }
+    }
+    .addr-box { margin-top: 10px; padding: 10px 12px; background: #fff; border: 1px solid var(--line); border-radius: 10px; font-size: 13px; color: var(--ink); word-break: break-word; }
+    .addr-box small { display: block; color: var(--muted); margin-top: 4px; font-size: 12px; }
+    .proof-addr { font-size: 12px; color: var(--ink); line-height: 1.35; margin-bottom: 4px; }
+    .link-btn { display: inline-block; color: var(--blue); text-decoration: none; font-weight: 600; font-size: 13px; padding: 3px 0; }
+    .link-btn:hover { text-decoration: underline; }
+    .sub-tabs { display: flex; gap: 8px; margin: 16px 0; border-bottom: 1px solid var(--line); padding-bottom: 12px; flex-wrap: wrap; align-items: center; }
+    .sub-tab { border: 1px solid #cbd5e1; background: #f8fafc; color: #334155; border-radius: 10px; padding: 9px 14px; font-weight: 600; font-size: 13px; cursor: pointer; }
+    .sub-tab.active { background: #14233b; color: #fff; border-color: #14233b; }
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    .badge-yes { background: #dcfce7; color: var(--green); }
+    .badge-no { background: #fee2e2; color: var(--red); }
+    .mini-btn { border: 1px solid #cbd5e1; background: #fff; color: var(--ink); border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .mini-btn:hover { background: #f1f5f9; }
+    .search-bar-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 12px 0 6px; }
+    .search-bar-row input[type="search"] { flex: 1 1 240px; min-height: 42px; padding: 9px 12px; font-size: 14px; }
+    .search-bar-row input[type="date"] { flex: 0 1 170px; min-height: 42px; padding: 9px 12px; font-size: 14px; }
+    .search-bar-row .mini-btn { min-height: 42px; padding: 0 14px; font-size: 13px; }
+
+    /* QR Code Card & Modal */
+    .qr-poster-box {
+      max-width: 380px;
+      margin: 16px auto;
+      background: #fff;
+      border: 2px solid #cbd5e1;
+      border-radius: 18px;
+      padding: 24px 20px;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+    .qr-poster-box h3 { margin: 0 0 4px; font-size: 18px; color: #14233b; }
+    .qr-poster-box p { margin: 0 0 16px; font-size: 13px; color: var(--muted); }
+    .qr-frame {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      background: #fff;
+      border: 2px solid #e2e8f0;
+      border-radius: 14px;
+    }
+    .qr-frame img, .qr-frame canvas { display: block; max-width: 100%; height: auto; }
+    .qr-url-label {
+      margin-top: 12px;
+      font-size: 11px;
+      color: #475569;
+      word-break: break-all;
+      background: #f8fafc;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+    }
+    .qr-btn-row {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+    .qr-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(3px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .qr-modal-card {
+      background: #fff;
+      border-radius: 20px;
+      max-width: 400px;
+      width: 100%;
+      padding: 22px;
+      text-align: center;
+      position: relative;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+    }
+    .qr-close-btn {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      border: 1px solid var(--line);
+      background: #f8fafc;
+      color: var(--ink);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Submission Result Prompt Modal */
+    .result-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1050;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      animation: fadeInModal 0.18s ease-out;
+    }
+    .result-modal-card {
+      background: #fff;
+      border-radius: 20px;
+      max-width: 420px;
+      width: 100%;
+      padding: 26px 22px 22px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35);
+      animation: popUpModal 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes fadeInModal {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes popUpModal {
+      from { opacity: 0; transform: scale(0.92) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .result-icon-circle {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      margin: 0 auto 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      font-weight: 800;
+    }
+    .result-icon-circle.ok {
+      background: #dcfce7;
+      color: var(--green);
+      border: 2px solid #86efac;
+    }
+    .result-icon-circle.err {
+      background: #fee2e2;
+      color: var(--red);
+      border: 2px solid #fca5a5;
+    }
+    .result-modal-title {
+      margin: 0 0 8px;
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1.25;
+    }
+    .result-modal-title.ok { color: var(--green); }
+    .result-modal-title.err { color: var(--red); }
+    .result-modal-msg {
+      margin: 0 0 16px;
+      font-size: 14px;
+      color: var(--ink);
+      line-height: 1.5;
+      word-break: break-word;
+    }
+    .result-summary-box {
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 14px;
+      text-align: left;
+      font-size: 13px;
+      margin-bottom: 18px;
+    }
+    .result-summary-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 4px 0;
+      border-bottom: 1px dashed #e2e8f0;
+    }
+    .result-summary-row:last-child { border-bottom: 0; }
+    .result-summary-row span:first-child { color: var(--muted); font-weight: 600; }
+    .result-summary-row span:last-child { color: var(--ink); font-weight: 700; text-align: right; }
+    .result-modal-btn {
+      width: 100%;
+      min-height: 48px;
+      border: 0;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #fff;
+    }
+    .result-modal-btn.ok { background: var(--green); }
+    .result-modal-btn.err { background: var(--red); }
+
+    @media print {
+      body * { visibility: hidden; }
+      #printableQrArea, #printableQrArea * { visibility: visible; }
+      #printableQrArea {
+        position: fixed;
+        inset: 0;
+        margin: auto;
+        border: 2px solid #14233b;
+        box-shadow: none;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+      }
+      .no-print { display: none !important; }
+    }
+
+    @media (max-width: 700px) {
+      header { padding: 18px 14px; }
+      h1 { font-size: 21px; }
+      main { padding: 12px 10px 44px; }
+      .card { padding: 15px; border-radius: 14px; }
+      .grid { grid-template-columns: 1fr; gap: 12px; }
+      .summary-grid { grid-template-columns: 1fr; gap: 10px; }
+      .wide { grid-column: auto; }
+      .cam-frame { max-width: 100%; }
+      .dash-head, .dash-controls { flex-direction: column; align-items: stretch; }
+      .dash-controls > div, .dash-controls > button { width: 100%; }
+      .search-bar-row { flex-direction: column; align-items: stretch; }
+      .search-bar-row input[type="search"], .search-bar-row input[type="date"], .search-bar-row .mini-btn { width: 100%; flex: none; }
+
+      table, thead, tbody, th, td, tr { display: block; min-width: 0; width: 100%; }
+      thead { display: none; }
+      tr { background: #f8fafc; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; }
+      tr.empty-row { padding: 0; background: transparent; border: 0; }
+      td { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 7px 0; border-bottom: 1px solid #e2e8f0; text-align: right; font-size: 13px; }
+      td:last-child { border-bottom: 0; padding-bottom: 2px; }
+      td::before { content: attr(data-label); font-weight: 700; color: var(--muted); text-align: left; flex: 0 0 38%; font-size: 12px; }
+      td.empty { display: block; text-align: center; }
+      td.empty::before { content: none; }
+      .proof-wrap { text-align: right; max-width: 62%; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div>
+        <h1>Employee Attendance Tracker</h1>
+        <p>SM City Batangas • Pallocan Kanluran, Batangas City</p>
+      </div>
+      <button type="button" class="header-qr-btn" onclick="openQrModal()">
+        <span>📱</span>
+        <span>Attendance QR</span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <div id="inAppBrowserBanner" class="warning-banner hidden">
+      <strong>Tip:</strong> You appear to be using an in-app browser (Messenger / Facebook / Viber), which can block camera or GPS permissions on iPhone &amp; Android. Tap the menu icon (<strong>•••</strong> or <strong>⋮</strong>) and choose <strong>Open in Safari</strong> or <strong>Open in Chrome</strong>.
+    </div>
+
+    <div class="tabs">
+      <button type="button" class="tab active" id="attendanceTab" onclick="showTab('attendance')">Attendance</button>
+      <button type="button" class="tab" id="dashboardTab" onclick="showTab('dashboard')">My Dashboard</button>
+      <button type="button" class="tab" id="responsesTab" onclick="showTab('responses')">Admin</button>
+    </div>
+
+    <section id="attendancePanel" class="card">
+      <h2>Daily attendance</h2>
+      <p class="muted">A live selfie taken by a person and a GPS location inside <strong>SM City Batangas (including parking lots)</strong> are required to submit.</p>
+      <div id="formNotice" class="notice"></div>
+      <form id="attendanceForm" onsubmit="submitForm(event)">
+        <div class="grid">
+          <div>
+            <label for="employeeId">Employee ID *</label>
+            <input id="employeeId" required autocomplete="off" placeholder="e.g. 10022774" oninput="debouncedLookupEmployee()" onblur="lookupEmployeeName()">
+            <p id="employeeLookupStatus" class="hint">Enter your Employee ID to display your registered name.</p>
+          </div>
+          <div>
+            <label for="employeeName">Employee Name</label>
+            <input id="employeeName" readonly placeholder="Auto-filled after ID lookup">
+          </div>
+          <div>
+            <label for="role">Role for the Day *</label>
+            <select id="role" required>
+              <option value="">Select your role</option>
+              <option>Admin</option>
+              <option>Assistant Retail Manager</option>
+              <option>CXA</option>
+              <option>CXA / Head Cashier</option>
+              <option>CXA / TM</option>
+              <option>Inventory Planning Associate</option>
+              <option>Retail Manager</option>
+            </select>
+          </div>
+          <div>
+            <label for="action">Activity *</label>
+            <select id="action" required>
+              <option value="IN">Time In</option>
+              <option value="OUT">Time Out</option>
+            </select>
+          </div>
+
+          <div class="verify-box">
+            <label>Live Person Selfie Verification *</label>
+            <p id="camStatus" class="hint" style="margin:0">Tap "Open Front Camera" to capture your live selfie.</p>
+            <div class="cam-frame hidden" id="camFrame">
+              <video id="cameraVideo" autoplay playsinline webkit-playsinline muted></video>
+              <img id="selfiePreview" class="hidden" alt="Captured selfie">
+            </div>
+            <canvas id="selfieCanvas" class="hidden"></canvas>
+            <!-- JPEG-preferred accept triggers native iOS Safari transcoding from HEIC to JPEG -->
+            <input type="file" id="nativeCamInput" accept="image/jpeg,image/png,image/*" capture="user" class="visually-hidden-input" onchange="handleNativeSelfie(event)">
+            <div class="cam-actions">
+              <button type="button" class="secondary" id="nativeCamBtn" onclick="openNativeCamera()">Open Front Camera</button>
+              <button type="button" class="secondary" id="retryCamBtn" onclick="startCamera(false)">Use Live Preview</button>
+              <button type="button" class="secondary hidden" id="captureBtn" onclick="captureSelfie()">Take Live Selfie</button>
+              <button type="button" class="secondary hidden" id="retakeBtn" onclick="retakeSelfie()">Retake Selfie</button>
+            </div>
+          </div>
+
+          <div class="verify-box">
+            <label>Geofenced Location Check *</label>
+            <p class="hint" style="margin:0">Allowed zone: <strong>SM City Batangas Premises &amp; Parking Lots</strong>.</p>
+            <div id="locationStatus" class="loc-pill"><span class="pulse-dot"></span><span>Waiting for GPS permission...</span></div>
+            <div id="locationDetails" class="addr-box hidden">
+              <strong id="locationAddress">SM City Batangas, Pallocan Kanluran, Batangas City</strong>
+              <small id="locationCoords"></small>
+            </div>
+            <div class="cam-actions">
+              <button type="button" class="secondary" id="gpsTriggerBtn" onclick="requestLocationFromUserTap()">Verify / Recalibrate GPS</button>
+            </div>
+          </div>
+
+          <div class="wide">
+            <label for="remarks">Remarks (optional)</label>
+            <textarea id="remarks" placeholder="Optional notes"></textarea>
+          </div>
+
+          <div class="wide privacy-box">
+            <label class="consent-label" for="privacyConsent">
+              <input type="checkbox" id="privacyConsent" required>
+              <span>
+                <strong>Data Privacy Notice (RA 10173):</strong> I consent to the collection and processing of my selfie photo, GPS location at SM City Batangas, and attendance timestamps strictly for timekeeping and payroll verification. Selfies are stored privately for authorized store management and automatically deleted after 30 days.
+              </span>
+            </label>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="primary" id="submitBtn" type="submit">Submit Attendance</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="dashboardPanel" class="card hidden">
+      <div class="dash-head">
+        <div>
+          <h2>My Employee Dashboard</h2>
+          <p id="dashName" class="muted">Enter your Employee ID and personal PIN to view only your own attendance records.</p>
+          <p id="dashSheetLink" class="hint" style="margin:4px 0 0"></p>
+        </div>
+        <div class="dash-controls">
+          <div>
+            <label for="dashId">Employee ID</label>
+            <input id="dashId" placeholder="Employee ID" autocomplete="off">
+          </div>
+          <div>
+            <label for="dashPin">Employee PIN</label>
+            <input id="dashPin" type="password" inputmode="numeric" placeholder="Your PIN" autocomplete="off">
+          </div>
+          <div>
+            <label for="dashMonth">Month</label>
+            <input id="dashMonth" type="month">
+          </div>
+          <button type="button" class="primary" id="dashLoadBtn" onclick="loadDashboard()">View My Records</button>
+        </div>
+      </div>
+      <div id="dashNotice" class="notice"></div>
+      <div id="dashContent" class="hidden">
+        <div class="summary-grid">
+          <div class="stat-card ok">
+            <div class="stat-label">Days Present</div>
+            <div class="stat-val" id="sumPresent">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Total Hours Worked</div>
+            <div class="stat-val" id="sumHours">0:00</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Early Out Days</div>
+            <div class="stat-val" id="sumEarly">0</div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Employee ID</th>
+                <th>Employee Name</th>
+                <th>Role</th>
+                <th>Time In</th>
+                <th>Time Out</th>
+                <th>Worked Hours</th>
+                <th>In Location</th>
+                <th>Out Location</th>
+                <th>Remarks</th>
+              </tr>
+            </thead>
+            <tbody id="dashRows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="responsesPanel" class="card hidden">
+      <h2>Admin Portal</h2>
+      <p class="muted">Administrator access only. Enter your PIN to view attendance logs and manage employees.</p>
+
+      <div id="responseNotice" class="notice"></div>
+      <div class="grid">
+        <div>
+          <label for="adminPin">Administrator PIN</label>
+          <input id="adminPin" type="password" placeholder="Enter PIN" onkeydown="if(event.key==='Enter') loadResponses()">
+        </div>
+        <div style="align-self:end">
+          <button type="button" class="primary" id="adminUnlockBtn" style="width:100%" onclick="loadResponses()">Unlock Admin Panel</button>
+        </div>
+      </div>
+
+      <!-- Unlocked Admin Phase -->
+      <div id="adminUnlockedArea" class="hidden">
+        <div class="sub-tabs">
+          <button type="button" class="sub-tab active" id="subTabLogs" onclick="switchAdminView('logs')">Attendance Logs</button>
+          <button type="button" class="sub-tab" id="subTabEmployees" onclick="switchAdminView('employees')">Manage Employees</button>
+          <button type="button" class="sub-tab" id="subTabQr" onclick="switchAdminView('qr')">Attendance QR</button>
+          <button type="button" class="sub-tab" id="subTabServer" onclick="switchAdminView('server')">Server Settings</button>
+        </div>
+
+        <!-- View 1: Attendance Logs -->
+        <div id="adminLogsView">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+            <p id="sheetLink" class="hint" style="margin:0"></p>
+            <span id="logsCountLabel" class="hint"></span>
+          </div>
+
+          <div class="search-bar-row">
+            <input type="search" id="adminLogSearch" placeholder="Search by ID, name, role, or remarks..." oninput="filterAdminLogs()">
+            <input type="date" id="adminLogDateFilter" onchange="filterAdminLogs()" title="Filter by date">
+            <button type="button" class="mini-btn" onclick="clearAdminLogSearch()">Clear</button>
+          </div>
+
+          <div class="table-wrap">
+            <table id="responseTable">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Employee ID</th>
+                  <th>Employee Name</th>
+                  <th>Role</th>
+                  <th>Time In</th>
+                  <th>Time Out</th>
+                  <th>Worked Hours</th>
+                  <th>In Location</th>
+                  <th>Out Location</th>
+                  <th>Remarks</th>
+                </tr>
+              </thead>
+              <tbody id="responseRows"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- View 2: Manage Employees -->
+        <div id="adminEmployeesView" class="hidden">
+          <div class="verify-box" style="margin-bottom:18px">
+            <h3 id="empFormHeading" style="margin:0 0 4px;font-size:16px">Add New Employee</h3>
+            <p id="empFormSubheading" class="muted" style="margin:0 0 14px">Register a new employee ID and default personal PIN for attendance and dashboard access.</p>
+            <div id="addEmpNotice" class="notice"></div>
+            <form id="addEmployeeForm" onsubmit="submitEmployeeForm(event)">
+              <input type="hidden" id="empFormMode" value="add">
+              <div class="grid">
+                <div>
+                  <label for="newEmpId">Employee ID *</label>
+                  <input id="newEmpId" required autocomplete="off" placeholder="e.g. 10025001">
+                </div>
+                <div>
+                  <label for="newEmpName">Full Name *</label>
+                  <input id="newEmpName" required autocomplete="off" placeholder="e.g. Juan Dela Cruz">
+                </div>
+                <div>
+                  <label for="newEmpPin">Personal PIN (min 4 chars) *</label>
+                  <input id="newEmpPin" required value="1234" autocomplete="off" placeholder="e.g. 1234">
+                </div>
+                <div>
+                  <label for="newEmpActive">Account Status *</label>
+                  <select id="newEmpActive" required>
+                    <option value="YES" selected>Active (YES)</option>
+                    <option value="NO">Inactive (NO)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="actions" style="display:flex;gap:10px">
+                <button type="submit" class="primary" id="addEmpBtn" style="flex:1">Add Employee</button>
+                <button type="button" class="secondary hidden" id="cancelEditEmpBtn" onclick="resetEmployeeForm()">Cancel Edit</button>
+              </div>
+            </form>
+          </div>
+
+          <h3 style="margin:0 0 6px;font-size:16px">Registered Employees (<span id="empCount">0</span>)</h3>
+
+          <div class="search-bar-row">
+            <input type="search" id="adminEmpSearch" placeholder="Search employees by ID, name, or status..." oninput="filterAdminEmployees()">
+            <button type="button" class="mini-btn" onclick="clearAdminEmpSearch()">Clear</button>
+          </div>
+
+          <div class="table-wrap">
+            <table style="min-width:650px">
+              <thead>
+                <tr>
+                  <th>Employee ID</th>
+                  <th>Employee Name</th>
+                  <th>Status</th>
+                  <th>Personal PIN</th>
+                  <th>Personal Sheet</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="employeeDirectoryRows"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- View 3: Attendance QR Code Poster -->
+        <div id="adminQrView" class="hidden">
+          <div class="qr-poster-box" id="printableQrArea">
+            <h3>Employee Attendance Tracker</h3>
+            <p>SM City Batangas • Scan to Time In / Time Out</p>
+            <div class="qr-frame" id="adminQrCodeContainer"></div>
+            <div class="qr-url-label" id="adminQrUrlText">https://kingebreo-lab.github.io/attendance-tracker-final/</div>
+            <div class="qr-btn-row no-print">
+              <button type="button" class="primary" style="min-height:40px;padding:8px 16px;font-size:13px" onclick="downloadQrPng('adminQrCodeContainer')">Download PNG</button>
+              <button type="button" class="secondary" style="min-height:40px;padding:8px 16px;font-size:13px" onclick="window.print()">Print Poster</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- View 4: Server Settings (Admin Tab Only - auto-shows if URL is unconfigured) -->
+      <div id="adminServerView" class="hidden">
+        <div id="apiSetupBar" class="setup-bar">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+            <strong style="color:#1e3a8a;font-size:14px">Google Apps Script Server Connection</strong>
+            <span id="apiPingStatus" class="hint" style="font-weight:600">Ready</span>
+          </div>
+          <p class="hint" style="margin:4px 0 0">Paste your deployed Google Apps Script Web App URL (ending in <code>/exec</code>) and click <strong>Test &amp; Save</strong> to connect this browser.</p>
+          <div class="setup-row">
+            <input id="apiUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec">
+            <button type="button" class="primary" id="apiTestBtn" onclick="saveAndTestApiUrl()">Test &amp; Save</button>
+            <button type="button" class="secondary" onclick="resetApiUrlOverride()">Reset Default</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Quick QR Code Modal (Accessible from Header) -->
+  <div id="qrModal" class="qr-modal-backdrop hidden" onclick="if(event.target===this) closeQrModal()">
+    <div class="qr-modal-card">
+      <button type="button" class="qr-close-btn" onclick="closeQrModal()">✕ Close</button>
+      <h3 style="margin:0 0 4px;font-size:18px;color:#14233b">Scan Attendance QR</h3>
+      <p class="muted" style="margin:0 0 14px">SM City Batangas • Open on Mobile Browser</p>
+      <div class="qr-frame" id="modalQrCodeContainer"></div>
+      <div class="qr-url-label" id="modalQrUrlText">https://kingebreo-lab.github.io/attendance-tracker-final/</div>
+      <div class="qr-btn-row">
+        <button type="button" class="primary" style="min-height:40px;padding:8px 16px;font-size:13px" onclick="downloadQrPng('modalQrCodeContainer')">Download PNG</button>
+        <button type="button" class="secondary" style="min-height:40px;padding:8px 16px;font-size:13px" onclick="copyTrackerUrl(this)">Copy Link</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Attendance Submission Result Prompt Modal -->
+  <div id="submissionResultModal" class="result-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="resultModalTitle" onclick="if(event.target===this) closeSubmissionResultModal()">
+    <div class="result-modal-card">
+      <div id="resultModalIcon" class="result-icon-circle ok">✓</div>
+      <h3 id="resultModalTitle" class="result-modal-title ok">Time In Recorded!</h3>
+      <p id="resultModalMessage" class="result-modal-msg"></p>
+      <div id="resultSummaryBox" class="result-summary-box hidden"></div>
+      <button type="button" id="resultModalCloseBtn" class="result-modal-btn ok" onclick="closeSubmissionResultModal()">OK, Got It</button>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbz5I56zVUtPUkjfgfyiDIM6FXgUloaBN2KmCICK0sgIVJoyuoEsONJeHy8wHLDtPgzH/exec';
+    const TRACKER_PUBLIC_URL = 'https://kingebreo-lab.github.io/attendance-tracker-final/';
+
+    const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+    function showSubmissionResultModal({ isSuccess, title, message, details }) {
+      const modal = document.getElementById('submissionResultModal');
+      const iconEl = document.getElementById('resultModalIcon');
+      const titleEl = document.getElementById('resultModalTitle');
+      const msgEl = document.getElementById('resultModalMessage');
+      const summaryEl = document.getElementById('resultSummaryBox');
+      const btnEl = document.getElementById('resultModalCloseBtn');
+
+      const stateClass = isSuccess ? 'ok' : 'err';
+      iconEl.className = 'result-icon-circle ' + stateClass;
+      iconEl.textContent = isSuccess ? '✓' : '✕';
+
+      titleEl.className = 'result-modal-title ' + stateClass;
+      titleEl.textContent = title;
+
+      msgEl.textContent = message;
+
+      summaryEl.innerHTML = '';
+      if (details && details.length) {
+        details.forEach(item => {
+          const row = document.createElement('div');
+          row.className = 'result-summary-row';
+          const labelSpan = document.createElement('span');
+          labelSpan.textContent = item.label;
+          const valSpan = document.createElement('span');
+          valSpan.textContent = item.value;
+          row.appendChild(labelSpan);
+          row.appendChild(valSpan);
+          summaryEl.appendChild(row);
+        });
+        summaryEl.classList.remove('hidden');
+      } else {
+        summaryEl.classList.add('hidden');
+      }
+
+      btnEl.className = 'result-modal-btn ' + stateClass;
+      btnEl.textContent = isSuccess ? 'Done' : 'Try Again';
+
+      modal.classList.remove('hidden');
+      btnEl.focus();
+    }
+
+    function closeSubmissionResultModal() {
+      document.getElementById('submissionResultModal').classList.add('hidden');
+    }
+
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') {
+        closeSubmissionResultModal();
+        closeQrModal();
+      }
+    });
+
+    function renderQrInto(containerId, size) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      container.innerHTML = '';
+      if (typeof QRCode === 'undefined') {
+        container.textContent = 'QR library loading...';
+        return;
+      }
+      new QRCode(container, {
+        text: TRACKER_PUBLIC_URL,
+        width: size,
+        height: size,
+        colorDark: '#000000',
+        colorLight: '#ffffff',
+        correctLevel: QRCode.CorrectLevel.H
+      });
+    }
+
+    function openQrModal() {
+      renderQrInto('modalQrCodeContainer', 220);
+      document.getElementById('modalQrUrlText').textContent = TRACKER_PUBLIC_URL;
+      document.getElementById('qrModal').classList.remove('hidden');
+    }
+
+    function closeQrModal() {
+      document.getElementById('qrModal').classList.add('hidden');
+    }
+
+    function downloadQrPng(containerId) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      const canvas = container.querySelector('canvas');
+      const img = container.querySelector('img');
+      const dataUrl = canvas ? canvas.toDataURL('image/png') : (img ? img.src : '');
+      if (!dataUrl) return;
+      const a = document.createElement('a');
+      a.href = dataUrl;
+      a.download = 'SM-Batangas-Attendance-QR.png';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+
+    function copyTrackerUrl(btn) {
+      navigator.clipboard.writeText(TRACKER_PUBLIC_URL).then(() => {
+        const orig = btn.textContent;
+        btn.textContent = '✓ Copied!';
+        setTimeout(() => { btn.textContent = orig; }, 2000);
+      });
+    }
+
+    function getActiveApiUrl() {
+      const saved = String(localStorage.getItem('ATTENDANCE_API_URL') || '').trim();
+      if (saved && saved.startsWith('https://script.google.com/')) return saved;
+      const def = String(DEFAULT_API_URL || '').trim();
+      if (def && def.startsWith('https://script.google.com/')) return def;
+      return '';
+    }
+
+    function resetApiUrlOverride() {
+      localStorage.removeItem('ATTENDANCE_API_URL');
+      document.getElementById('apiUrlInput').value = getActiveApiUrl();
+      const statusEl = document.getElementById('apiPingStatus');
+      statusEl.textContent = 'Reverted to default URL';
+      statusEl.style.color = '#64748b';
+    }
+
+    async function saveAndTestApiUrl() {
+      const input = document.getElementById('apiUrlInput');
+      const statusEl = document.getElementById('apiPingStatus');
+      const btn = document.getElementById('apiTestBtn');
+      const url = String(input.value || '').trim();
+
+      if (!url.startsWith('https://script.google.com/macros/s/') || !url.endsWith('/exec')) {
+        statusEl.textContent = 'Invalid URL (must start with https://script.google.com/macros/s/ and end with /exec)';
+        statusEl.style.color = '#991b1b';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Testing...';
+      statusEl.textContent = 'Connecting to Apps Script...';
+      statusEl.style.color = '#92400e';
+
+      try {
+        const res = await callViaJsonp(url, 'ping', []);
+        localStorage.setItem('ATTENDANCE_API_URL', url);
+        statusEl.textContent = '✓ Connected (' + (res && res.status ? res.status : 'Online') + ')';
+        statusEl.style.color = '#166534';
+        if (document.getElementById('adminPin').value) {
+          loadResponses();
+        }
+      } catch (err) {
+        statusEl.textContent = '✗ ' + err.message;
+        statusEl.style.color = '#991b1b';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Test & Save';
+      }
+    }
+
+    const ALLOWED_ZONE = {
+      label: 'SM City Batangas Premises & Parking Lots (Pallocan Kanluran, Batangas City)',
+      lat: 13.7554,
+      lng: 121.0695,
+      radiusMeters: 350
+    };
+
+    let mediaStream = null;
+    let capturedSelfieData = '';
+    let preVerifyPromise = null;
+    let preVerifyError = '';
+    let currentLocation = null;
+    let locationWatchId = null;
+    let watchStartedAt = 0;
+    let lastGeocodedKey = '';
+    let lastResolvedAddress = '';
+    let usingNativeCamera = true;
+    let allAdminResponses = [];
+    let allAdminEmployees = [];
+    let lookupDebounceTimer = null;
+    let lastLookedUpId = '';
+
+    function isTransientNetworkError(err) {
+      const msg = (err && err.message) ? err.message : String(err || '');
+      return (
+        msg.includes('Failed to fetch') ||
+        msg.includes('NetworkError') ||
+        msg.includes('Load failed') ||
+        msg.includes('HTTP 502') ||
+        msg.includes('HTTP 503') ||
+        msg.includes('HTTP 504')
+      );
+    }
+
+    function callViaJsonp(cleanUrl, methodName, args) {
+      return new Promise((resolve, reject) => {
+        const encodedArgs = encodeURIComponent(JSON.stringify(args || []));
+        if (encodedArgs.length > 6500) {
+          reject(new Error('Payload too large for JSONP fallback.'));
+          return;
+        }
+
+        const cbName = '__gasCb_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
+        const script = document.createElement('script');
+        const timer = setTimeout(() => {
+          cleanup();
+          reject(new Error('Connection timed out. Ensure Apps Script is deployed as "Anyone" under a New Version.'));
+        }, 15000);
+
+        function cleanup() {
+          clearTimeout(timer);
+          delete window[cbName];
+          if (script.parentNode) script.parentNode.removeChild(script);
+        }
+
+        window[cbName] = function(res) {
+          cleanup();
+          if (res && res.ok) resolve(res.data);
+          else reject(new Error((res && res.error) || 'Server returned an error.'));
+        };
+
+        script.onerror = function() {
+          cleanup();
+          reject(new Error('Apps Script did not return valid JavaScript. Check that Web App access is set to "Anyone" and republished as a New Version.'));
+        };
+
+        const sep = cleanUrl.includes('?') ? '&' : '?';
+        script.src = cleanUrl + sep +
+          'action=' + encodeURIComponent(methodName) +
+          '&args=' + encodedArgs +
+          '&callback=' + encodeURIComponent(cbName);
+        document.head.appendChild(script);
+      });
+    }
+
+    async function runAppsScript(methodName, args = [], maxRetries = 2) {
+      const cleanUrl = getActiveApiUrl();
+      if (!cleanUrl) {
+        throw new Error('Server URL is not configured in index.html. Go to the Admin tab to configure your Apps Script URL.');
+      }
+
+      let attempt = 0;
+      while (true) {
+        attempt++;
+        try {
+          const response = await fetch(cleanUrl, {
+            method: 'POST',
+            mode: 'cors',
+            redirect: 'follow',
+            cache: 'no-store',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: methodName, args: args })
+          });
+
+          if (!response.ok) {
+            throw new Error('Server error (HTTP ' + response.status + ')');
+          }
+
+          const rawText = await response.text();
+          let json;
+          try {
+            json = JSON.parse(rawText);
+          } catch (parseErr) {
+            throw new Error('Apps Script returned HTML instead of JSON. Ensure Web App access is set to "Anyone" and republished as a New Version.');
+          }
+
+          if (!json.ok) {
+            throw new Error(json.error || 'Unknown server error.');
+          }
+
+          return json.data;
+        } catch (err) {
+          const canUseJsonp = methodName !== 'submitAttendance' && methodName !== 'preVerifySelfie';
+          if (canUseJsonp && isTransientNetworkError(err)) {
+            return await callViaJsonp(cleanUrl, methodName, args);
+          }
+
+          if (attempt <= maxRetries && isTransientNetworkError(err)) {
+            await new Promise(resolve => setTimeout(resolve, 900 * attempt));
+            continue;
+          }
+          throw err;
+        }
+      }
+    }
+
+    function friendlyErrorMessage(err) {
+      const raw = (err && err.message) ? err.message : String(err || '');
+      if (raw.includes('Failed to fetch') || raw.includes('NetworkError') || raw.includes('Load failed')) {
+        return 'Browser blocked the connection to Google Apps Script. Disable ad/tracker blockers (Brave Shields/uBlock/Safari Content Blockers) for this site, or verify your Apps Script deployment is set to "Anyone".';
+      }
+      return raw;
+    }
+
+    function formatTime12(value) {
+      if (!value) return '—';
+      const s = String(value).trim();
+      let m = s.match(/(?:^|\s)(\d{1,2}):(\d{2})(?::\d{2})?$/);
+      if (!m) m = s.match(/(?:T|\s)(\d{1,2}):(\d{2})(?::\d{2})?/);
+      if (!m) return s;
+      let h = Number(m[1]), min = m[2];
+      const ap = h >= 12 ? 'PM' : 'AM';
+      h = h % 12 || 12;
+      return h + ':' + min + ' ' + ap;
+    }
+
+    function showTab(which) {
+      ['attendance', 'dashboard', 'responses'].forEach(x => {
+        document.getElementById(x + 'Panel').classList.toggle('hidden', x !== which);
+        document.getElementById(x + 'Tab').classList.toggle('active', x === which);
+      });
+      if (which !== 'attendance') {
+        stopCameraStream();
+        stopLocationWatcher();
+      } else {
+        autoStartLocationIfPermitted();
+      }
+      if (which === 'responses' && !getActiveApiUrl()) {
+        document.getElementById('adminServerView').classList.remove('hidden');
+        document.getElementById('apiUrlInput').value = '';
+      }
+      if (which !== 'dashboard') {
+        document.getElementById('dashPin').value = '';
+        document.getElementById('dashRows').innerHTML = '';
+        document.getElementById('dashContent').classList.add('hidden');
+        document.getElementById('dashNotice').style.display = 'none';
+        document.getElementById('dashSheetLink').innerHTML = '';
+        document.getElementById('dashName').textContent = 'Enter your Employee ID and personal PIN to view only your own attendance records.';
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function notice(id, msg, ok) {
+      const e = document.getElementById(id);
+      e.textContent = msg;
+      e.className = 'notice ' + (ok ? 'success' : 'error');
+      e.style.display = 'block';
+    }
+
+    function stopCameraStream() {
+      if (mediaStream) {
+        mediaStream.getTracks().forEach(t => t.stop());
+        mediaStream = null;
+      }
+      const video = document.getElementById('cameraVideo');
+      if (video) {
+        video.srcObject = null;
+      }
+    }
+
+    function openNativeCamera() {
+      stopCameraStream();
+      usingNativeCamera = true;
+      const input = document.getElementById('nativeCamInput');
+      input.value = '';
+      input.click();
+    }
+
+    function startBackgroundVerification(dataUrl) {
+      preVerifyError = '';
+      const status = document.getElementById('camStatus');
+      status.textContent = 'Verifying live person in background...';
+      status.style.color = '#92400e';
+
+      preVerifyPromise = runAppsScript('preVerifySelfie', [dataUrl], 2)
+        .then(res => {
+          if (capturedSelfieData === dataUrl) {
+            status.textContent = '✓ ' + (res && res.summary ? res.summary : 'Live person verified') + '. Ready to submit!';
+            status.style.color = '#166534';
+          }
+          return true;
+        })
+        .catch(err => {
+          const msg = friendlyErrorMessage(err);
+          if (capturedSelfieData === dataUrl) {
+            preVerifyError = msg;
+            status.textContent = msg;
+            status.style.color = '#991b1b';
+          }
+          return false;
+        });
+    }
+
+    async function startCamera(silentFallback) {
+      const status = document.getElementById('camStatus');
+      const retryBtn = document.getElementById('retryCamBtn');
+      const nativeBtn = document.getElementById('nativeCamBtn');
+      const captureBtn = document.getElementById('captureBtn');
+      const video = document.getElementById('cameraVideo');
+      const camFrame = document.getElementById('camFrame');
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        enableNativeCamera(
+          silentFallback
+            ? 'Tap "Open Front Camera" to take a live selfie.'
+            : 'Live preview is unavailable in this browser. Tap "Open Front Camera" instead.',
+          !silentFallback
+        );
+        return;
+      }
+
+      try {
+        stopCameraStream();
+        const constraints = IS_IOS
+          ? { video: { facingMode: 'user' }, audio: false }
+          : { video: { facingMode: { ideal: 'user' }, width: { ideal: 480 } }, audio: false };
+
+        mediaStream = await navigator.mediaDevices.getUserMedia(constraints);
+        usingNativeCamera = false;
+
+        video.setAttribute('playsinline', '');
+        video.setAttribute('webkit-playsinline', '');
+        video.muted = true;
+        video.srcObject = mediaStream;
+
+        await new Promise((resolve) => {
+          if (video.readyState >= 1) resolve();
+          else video.onloadedmetadata = () => resolve();
+        });
+
+        await video.play();
+        camFrame.classList.remove('hidden');
+        video.classList.remove('hidden');
+        document.getElementById('selfiePreview').classList.add('hidden');
+        captureBtn.classList.remove('hidden');
+        nativeBtn.classList.add('hidden');
+        retryBtn.classList.add('hidden');
+        status.textContent = 'Camera ready. Position your face clearly and tap Take Live Selfie.';
+        status.style.color = '#166534';
+      } catch (err) {
+        enableNativeCamera(
+          silentFallback
+            ? 'Tap "Open Front Camera" to take a live selfie.'
+            : 'Camera access blocked (' + (err.name || 'NotAllowedError') + '). Tap "Open Front Camera" to use your iPhone/Android camera.',
+          !silentFallback
+        );
+      }
+    }
+
+    function enableNativeCamera(msg, isWarning) {
+      usingNativeCamera = true;
+      const status = document.getElementById('camStatus');
+      status.textContent = msg;
+      status.style.color = isWarning ? '#92400e' : '#64748b';
+      document.getElementById('camFrame').classList.add('hidden');
+      document.getElementById('captureBtn').classList.add('hidden');
+      document.getElementById('nativeCamBtn').classList.remove('hidden');
+      document.getElementById('retryCamBtn').classList.remove('hidden');
+    }
+
+    function drawImageSourceToCanvas(source, srcWidth, srcHeight) {
+      const canvas = document.getElementById('selfieCanvas');
+      const ctx = canvas.getContext('2d');
+      const maxW = 360;
+      const scale = Math.min(1, maxW / (srcWidth || maxW));
+      canvas.width = Math.max(1, Math.round((srcWidth || maxW) * scale));
+      canvas.height = Math.max(1, Math.round((srcHeight || maxW) * scale));
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
+      return canvas.toDataURL('image/jpeg', 0.65);
+    }
+
+    function loadViaObjectUrl(file) {
+      return new Promise((resolve, reject) => {
+        const objectUrl = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = function() {
+          try {
+            const dataUrl = drawImageSourceToCanvas(img, img.naturalWidth || img.width, img.naturalHeight || img.height);
+            URL.revokeObjectURL(objectUrl);
+            resolve(dataUrl);
+          } catch (e) {
+            URL.revokeObjectURL(objectUrl);
+            reject(e);
+          }
+        };
+        img.onerror = function() {
+          URL.revokeObjectURL(objectUrl);
+          reject(new Error('Image decoding failed'));
+        };
+        img.src = objectUrl;
+      });
+    }
+
+    async function handleNativeSelfie(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const status = document.getElementById('camStatus');
+      status.textContent = 'Processing selfie...';
+      status.style.color = '#64748b';
+
+      try {
+        let dataUrl = '';
+        if (IS_IOS) {
+          dataUrl = await loadViaObjectUrl(file);
+        } else if (window.createImageBitmap) {
+          try {
+            const bitmap = await createImageBitmap(file);
+            dataUrl = drawImageSourceToCanvas(bitmap, bitmap.width, bitmap.height);
+            bitmap.close();
+          } catch (bitmapErr) {
+            dataUrl = await loadViaObjectUrl(file);
+          }
+        } else {
+          dataUrl = await loadViaObjectUrl(file);
+        }
+
+        if (!dataUrl || dataUrl.length < 100) {
+          throw new Error('Empty image generated');
+        }
+        finalizeSelfiePreview(dataUrl);
+      } catch (err) {
+        status.textContent = 'Could not process photo. On iPhone, set Settings > Camera > Formats to "Most Compatible" or tap "Use Live Preview".';
+        status.style.color = '#991b1b';
+      }
+    }
+
+    function finalizeSelfiePreview(dataUrl) {
+      capturedSelfieData = dataUrl;
+      const preview = document.getElementById('selfiePreview');
+      preview.src = capturedSelfieData;
+      document.getElementById('camFrame').classList.remove('hidden');
+      document.getElementById('cameraVideo').classList.add('hidden');
+      preview.classList.remove('hidden');
+
+      document.getElementById('nativeCamBtn').classList.add('hidden');
+      document.getElementById('retryCamBtn').classList.add('hidden');
+      document.getElementById('retakeBtn').classList.remove('hidden');
+
+      startBackgroundVerification(capturedSelfieData);
+    }
+
+    function captureSelfie() {
+      const video = document.getElementById('cameraVideo');
+      if (!video.videoWidth || !video.videoHeight) {
+        notice('formNotice', 'Live stream is still warming up. Wait 1 second or tap "Open Front Camera".', false);
+        return;
+      }
+      const canvas = document.getElementById('selfieCanvas');
+      const maxW = 360;
+      const scale = Math.min(1, maxW / video.videoWidth);
+      canvas.width = Math.round(video.videoWidth * scale);
+      canvas.height = Math.round(video.videoHeight * scale);
+
+      const ctx = canvas.getContext('2d');
+      ctx.save();
+      ctx.translate(canvas.width, 0);
+      ctx.scale(-1, 1);
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      ctx.restore();
+
+      capturedSelfieData = canvas.toDataURL('image/jpeg', 0.65);
+      stopCameraStream();
+
+      const preview = document.getElementById('selfiePreview');
+      preview.src = capturedSelfieData;
+      preview.classList.remove('hidden');
+      video.classList.add('hidden');
+
+      document.getElementById('captureBtn').classList.add('hidden');
+      document.getElementById('retakeBtn').classList.remove('hidden');
+
+      startBackgroundVerification(capturedSelfieData);
+    }
+
+    function retakeSelfie() {
+      capturedSelfieData = '';
+      preVerifyPromise = null;
+      preVerifyError = '';
+      document.getElementById('nativeCamInput').value = '';
+      document.getElementById('selfiePreview').classList.add('hidden');
+      document.getElementById('retakeBtn').classList.add('hidden');
+
+      if (usingNativeCamera) {
+        document.getElementById('camFrame').classList.add('hidden');
+        document.getElementById('nativeCamBtn').classList.remove('hidden');
+        document.getElementById('retryCamBtn').classList.remove('hidden');
+        document.getElementById('camStatus').textContent = 'Tap "Open Front Camera" to take a new selfie.';
+        document.getElementById('camStatus').style.color = '#64748b';
+      } else {
+        startCamera(false);
+      }
+    }
+
+    // ==========================================
+    // iOS & ANDROID GEOLOCATION ENGINE
+    // ==========================================
+
+    function getDistanceMeters(lat1, lng1, lat2, lng2) {
+      const R = 6371000;
+      const toRad = d => d * Math.PI / 180;
+      const dLat = toRad(lat2 - lat1);
+      const dLng = toRad(lng2 - lng1);
+      const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+        Math.sin(dLng / 2) * Math.sin(dLng / 2);
+      return R * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+    }
+
+    function checkInsideAllowedZone(lat, lng, accuracy, address) {
+      const dist = getDistanceMeters(lat, lng, ALLOWED_ZONE.lat, ALLOWED_ZONE.lng);
+      const accBuffer = Math.min(75, Math.max(0, Number(accuracy) || 0));
+      const withinRadius = dist <= (ALLOWED_ZONE.radiusMeters + accBuffer);
+
+      const addrLower = String(address || '').toLowerCase();
+      const inBatangas = addrLower.includes('batangas');
+      const matchesMallPremises =
+        addrLower.includes('sm city batangas') ||
+        addrLower.includes('sm batangas');
+
+      return {
+        allowed: withinRadius || (inBatangas && matchesMallPremises && dist <= 500),
+        distance: Math.round(dist)
+      };
+    }
+
+    async function resolveSpecificAddress(lat, lng) {
+      const gridKey = lat.toFixed(3) + ',' + lng.toFixed(3);
+      if (gridKey === lastGeocodedKey && lastResolvedAddress) {
+        return lastResolvedAddress;
+      }
+      try {
+        const url = 'https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=' +
+          encodeURIComponent(lat) + '&lon=' + encodeURIComponent(lng) + '&zoom=18&addressdetails=1';
+        const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
+        if (!res.ok) return lastResolvedAddress || '';
+        const data = await res.json();
+        const a = data.address || {};
+        const parts = [
+          a.building || a.amenity || a.shop || a.mall || a.office,
+          [a.house_number, a.road].filter(Boolean).join(' '),
+          a.suburb || a.neighbourhood || a.quarter || a.village,
+          a.city || a.town || a.municipality,
+          a.state || a.region
+        ].filter(Boolean);
+        const formatted = parts.length ? parts.join(', ') : (data.display_name || '');
+        if (formatted) {
+          lastGeocodedKey = gridKey;
+          lastResolvedAddress = formatted;
+        }
+        return formatted;
+      } catch (e) {
+        return lastResolvedAddress || '';
+      }
+    }
+
+    function stopLocationWatcher() {
+      if (locationWatchId !== null && navigator.geolocation) {
+        navigator.geolocation.clearWatch(locationWatchId);
+        locationWatchId = null;
+      }
+    }
+
+    function formatGeolocationError(err) {
+      if (!err) return 'Unable to detect GPS location.';
+      switch (err.code) {
+        case 1:
+          return IS_IOS
+            ? 'Location permission blocked. On iPhone: open Settings > Privacy & Security > Location Services > Safari Websites (set to "While Using"), or tap "aA" in Safari address bar > Website Settings > Location > Allow.'
+            : 'Location permission denied. Enable Location in browser site settings and tap "Verify / Recalibrate GPS".';
+        case 2:
+          return 'GPS signal unavailable indoors. Turn on Wi-Fi on your phone (improves indoor location) and tap "Verify / Recalibrate GPS".';
+        case 3:
+          return 'GPS lock timed out. Turn on Wi-Fi, move near an entrance/window if needed, and tap "Verify / Recalibrate GPS".';
+        default:
+          return err.message || 'Location access unavailable.';
+      }
+    }
+
+    function applyLocationReading(pos) {
+      const pill = document.getElementById('locationStatus');
+      const details = document.getElementById('locationDetails');
+      const addrEl = document.getElementById('locationAddress');
+      const coordsEl = document.getElementById('locationCoords');
+
+      const lat = pos.coords.latitude;
+      const lng = pos.coords.longitude;
+      const accuracy = pos.coords.accuracy;
+
+      if (
+        currentLocation &&
+        currentLocation.inZone &&
+        (Date.now() - currentLocation.timestamp < 30000) &&
+        accuracy > (currentLocation.accuracy * 2.5) &&
+        accuracy > 120
+      ) {
+        return currentLocation;
+      }
+
+      details.classList.remove('hidden');
+      coordsEl.textContent = 'GPS: ' + lat.toFixed(6) + ', ' + lng.toFixed(6) + ' (±' + Math.round(accuracy) + 'm)';
+
+      const check = checkInsideAllowedZone(lat, lng, accuracy, lastResolvedAddress);
+      const defaultLabel = 'SM City Batangas, Pallocan Kanluran, Batangas City';
+
+      currentLocation = {
+        lat: lat,
+        lng: lng,
+        accuracy: accuracy,
+        address: check.allowed ? (lastResolvedAddress || defaultLabel) : (lastResolvedAddress || ''),
+        inZone: check.allowed,
+        distance: check.distance,
+        timestamp: Date.now()
+      };
+
+      if (check.allowed) {
+        pill.innerHTML = '<span>✓ Inside SM Batangas Premises (' + check.distance + 'm)</span>';
+        pill.className = 'loc-pill ok';
+        addrEl.textContent = currentLocation.address;
+      } else {
+        const stillWarmingUp = (Date.now() - watchStartedAt < 4500) && accuracy > 150;
+        if (stillWarmingUp) {
+          pill.innerHTML = '<span class="pulse-dot"></span><span>Refining indoor GPS signal...</span>';
+          pill.className = 'loc-pill warn';
+          addrEl.textContent = 'Pinpointing exact location inside SM City Batangas...';
+        } else {
+          pill.innerHTML = '<span>Outside Allowed Area (~' + check.distance + 'm away)</span>';
+          pill.className = 'loc-pill err';
+          addrEl.textContent = lastResolvedAddress || 'Outside designated SM City Batangas premises';
+        }
+      }
+
+      resolveSpecificAddress(lat, lng).then(resolved => {
+        if (!resolved || !currentLocation) return;
+        currentLocation.address = resolved;
+        addrEl.textContent = resolved;
+        const recheck = checkInsideAllowedZone(currentLocation.lat, currentLocation.lng, currentLocation.accuracy, resolved);
+        if (recheck.allowed && !currentLocation.inZone) {
+          currentLocation.inZone = true;
+          pill.innerHTML = '<span>✓ Inside SM Batangas Premises (' + recheck.distance + 'm)</span>';
+          pill.className = 'loc-pill ok';
+        }
+      });
+
+      return currentLocation;
+    }
+
+    function beginWatchPositionOnly() {
+      if (!navigator.geolocation || locationWatchId !== null) return;
+      locationWatchId = navigator.geolocation.watchPosition(
+        pos => applyLocationReading(pos),
+        err => {
+          if (!currentLocation) {
+            const pill = document.getElementById('locationStatus');
+            const details = document.getElementById('locationDetails');
+            pill.textContent = err && err.code === 1 ? 'Location permission denied' : 'GPS signal weak / timed out';
+            pill.className = 'loc-pill err';
+            details.classList.remove('hidden');
+            document.getElementById('locationAddress').textContent = 'Location Verification Required';
+            document.getElementById('locationCoords').textContent = formatGeolocationError(err);
+          }
+        },
+        { enableHighAccuracy: true, timeout: 20000, maximumAge: 10000 }
+      );
+    }
+
+    function startSmoothLocationTracker(forceReset) {
+      const pill = document.getElementById('locationStatus');
+      if (!navigator.geolocation) {
+        pill.textContent = 'Geolocation not supported by this browser';
+        pill.className = 'loc-pill err';
+        return;
+      }
+
+      if (forceReset) {
+        stopLocationWatcher();
+        currentLocation = null;
+      }
+
+      if (locationWatchId !== null && !forceReset) return;
+      watchStartedAt = Date.now();
+      pill.innerHTML = '<span class="pulse-dot"></span><span>Acquiring GPS location...</span>';
+      pill.className = 'loc-pill';
+
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          applyLocationReading(pos);
+          beginWatchPositionOnly();
+        },
+        err => {
+          if (err && err.code === 3) {
+            navigator.geolocation.getCurrentPosition(
+              pos2 => {
+                applyLocationReading(pos2);
+                beginWatchPositionOnly();
+              },
+              err2 => {
+                const details = document.getElementById('locationDetails');
+                pill.textContent = err2 && err2.code === 1 ? 'Location permission denied' : 'Unable to lock GPS';
+                pill.className = 'loc-pill err';
+                details.classList.remove('hidden');
+                document.getElementById('locationAddress').textContent = 'Location Verification Required';
+                document.getElementById('locationCoords').textContent = formatGeolocationError(err2);
+                beginWatchPositionOnly();
+              },
+              { enableHighAccuracy: false, timeout: 12000, maximumAge: 30000 }
+            );
+          } else {
+            const details = document.getElementById('locationDetails');
+            pill.textContent = err && err.code === 1 ? 'Location permission denied' : 'Unable to lock GPS';
+            pill.className = 'loc-pill err';
+            details.classList.remove('hidden');
+            document.getElementById('locationAddress').textContent = 'Location Verification Required';
+            document.getElementById('locationCoords').textContent = formatGeolocationError(err);
+          }
+        },
+        { enableHighAccuracy: true, timeout: 15000, maximumAge: 10000 }
+      );
+    }
+
+    function requestLocationFromUserTap() {
+      startSmoothLocationTracker(true);
+    }
+
+    async function autoStartLocationIfPermitted() {
+      if (!navigator.geolocation) return;
+      if (IS_IOS && navigator.permissions && navigator.permissions.query) {
+        try {
+          const perm = await navigator.permissions.query({ name: 'geolocation' });
+          if (perm.state === 'granted') {
+            startSmoothLocationTracker(false);
+          } else {
+            const pill = document.getElementById('locationStatus');
+            pill.innerHTML = '<span>Tap "Verify / Recalibrate GPS" below to allow location</span>';
+            pill.className = 'loc-pill warn';
+          }
+          return;
+        } catch (e) {}
+      }
+      if (!IS_IOS) {
+        startSmoothLocationTracker(false);
+      } else {
+        const pill = document.getElementById('locationStatus');
+        pill.innerHTML = '<span>Tap "Verify / Recalibrate GPS" below to allow location</span>';
+        pill.className = 'loc-pill warn';
+      }
+    }
+
+    function refreshLocation(manualReset) {
+      if (manualReset) {
+        startSmoothLocationTracker(true);
+      }
+      return new Promise((resolve, reject) => {
+        if (!navigator.geolocation) {
+          reject(new Error('Geolocation is not supported by this browser.'));
+          return;
+        }
+        if (currentLocation && currentLocation.inZone && (Date.now() - currentLocation.timestamp < 90000) && !manualReset) {
+          resolve(currentLocation);
+          return;
+        }
+        navigator.geolocation.getCurrentPosition(
+          pos => {
+            const loc = applyLocationReading(pos);
+            beginWatchPositionOnly();
+            if (loc.inZone) resolve(loc);
+            else reject(new Error('Submission Blocked: You are outside ' + ALLOWED_ZONE.label + ' (~' + loc.distance + 'm away).'));
+          },
+          err => {
+            if (currentLocation && currentLocation.inZone) resolve(currentLocation);
+            else reject(new Error(formatGeolocationError(err)));
+          },
+          { enableHighAccuracy: true, timeout: 15000, maximumAge: 10000 }
+        );
+      });
+    }
+
+    function debouncedLookupEmployee() {
+      clearTimeout(lookupDebounceTimer);
+      const id = document.getElementById('employeeId').value.trim();
+      if (!id) {
+        lastLookedUpId = '';
+        document.getElementById('employeeName').value = '';
+        document.getElementById('action').value = 'IN';
+        const s = document.getElementById('employeeLookupStatus');
+        s.textContent = 'Enter your Employee ID to display your registered name.';
+        s.style.color = '#64748b';
+        return;
+      }
+      lookupDebounceTimer = setTimeout(() => {
+        if (id.length >= 4 && id !== lastLookedUpId) {
+          lookupEmployeeName();
+        }
+      }, 450);
+    }
+
+    function lookupEmployeeName(forceRefresh = false) {
+      const id = document.getElementById('employeeId').value.trim();
+      const name = document.getElementById('employeeName');
+      const actionSelect = document.getElementById('action');
+      const roleSelect = document.getElementById('role');
+      const s = document.getElementById('employeeLookupStatus');
+
+      if (!id) {
+        lastLookedUpId = '';
+        name.value = '';
+        actionSelect.value = 'IN';
+        s.textContent = 'Enter your Employee ID to display your registered name.';
+        s.style.color = '#64748b';
+        return;
+      }
+
+      if (!forceRefresh && id === lastLookedUpId && name.value) {
+        return;
+      }
+
+      lastLookedUpId = id;
+      name.value = '';
+      s.textContent = 'Checking Employee ID & today\'s log...';
+      s.style.color = '#64748b';
+
+      runAppsScript('lookupEmployee', [id], 2)
+        .then(r => {
+          if (document.getElementById('employeeId').value.trim() !== id) return;
+          if (r.found) {
+            name.value = r.employeeName;
+
+            if (r.todayStatus === 'IN') {
+              actionSelect.value = 'OUT';
+              if (r.todayRole) {
+                roleSelect.value = r.todayRole;
+              }
+              const inLabel = r.timeIn ? ' at ' + formatTime12(r.timeIn) : '';
+              s.textContent = 'Verified: ' + r.employeeName + ' • Timed in' + inLabel + ' (Auto-set to Time Out)';
+              s.style.color = '#166534';
+            } else if (r.todayStatus === 'OUT') {
+              actionSelect.value = 'IN';
+              const outLabel = r.timeOut ? ' at ' + formatTime12(r.timeOut) : '';
+              s.textContent = 'Verified: ' + r.employeeName + ' • Completed shift today' + outLabel + ' (Auto-set to Time In)';
+              s.style.color = '#92400e';
+            } else {
+              actionSelect.value = 'IN';
+              s.textContent = 'Verified: ' + r.employeeName + ' • No entry yet today (Auto-set to Time In)';
+              s.style.color = '#166534';
+            }
+          } else {
+            lastLookedUpId = '';
+            actionSelect.value = 'IN';
+            s.textContent = r.message;
+            s.style.color = '#991b1b';
+          }
+        })
+        .catch(e => {
+          lastLookedUpId = '';
+          s.textContent = friendlyErrorMessage(e);
+          s.style.color = '#991b1b';
+        });
+    }
+
+    async function submitForm(e) {
+      e.preventDefault();
+      const b = document.getElementById('submitBtn');
+      b.disabled = true;
+
+      const empIdVal = document.getElementById('employeeId').value.trim();
+      const empNameVal = document.getElementById('employeeName').value.trim();
+      const roleVal = document.getElementById('role').value;
+      const actionVal = document.getElementById('action').value;
+      const actionLabel = actionVal === 'IN' ? 'Time In' : 'Time Out';
+
+      const failSubmission = (errMsg) => {
+        notice('formNotice', errMsg, false);
+        showSubmissionResultModal({
+          isSuccess: false,
+          title: actionLabel + ' Failed',
+          message: errMsg,
+          details: empNameVal ? [
+            { label: 'Employee', value: empNameVal + ' (' + empIdVal + ')' },
+            { label: 'Activity', value: actionLabel }
+          ] : null
+        });
+        b.disabled = false;
+        b.textContent = 'Submit Attendance';
+      };
+
+      if (!empNameVal) {
+        failSubmission('Please enter a valid Employee ID first.');
+        return;
+      }
+
+      if (!document.getElementById('privacyConsent').checked) {
+        failSubmission('Please check the Data Privacy Notice consent box before submitting.');
+        return;
+      }
+
+      if (!capturedSelfieData) {
+        failSubmission('Please capture a live selfie showing your face before submitting.');
+        return;
+      }
+
+      if (preVerifyPromise) {
+        b.textContent = 'Finishing selfie check...';
+        const passed = await preVerifyPromise;
+        if (!passed && preVerifyError) {
+          failSubmission(preVerifyError);
+          return;
+        }
+      }
+
+      let loc = currentLocation;
+      const isFreshLocation = loc && loc.inZone && (Date.now() - (loc.timestamp || 0) < 90000);
+
+      if (!isFreshLocation) {
+        b.textContent = 'Verifying GPS location...';
+        try {
+          loc = await refreshLocation(false);
+        } catch (err) {
+          failSubmission(err.message);
+          return;
+        }
+      }
+
+      if (!loc || !loc.inZone) {
+        failSubmission('Submission Blocked: You must be inside ' + ALLOWED_ZONE.label + ' to submit attendance.');
+        return;
+      }
+
+      b.textContent = 'Saving Attendance...';
+      const p = {
+        employeeId: empIdVal,
+        role: roleVal,
+        action: actionVal,
+        remarks: document.getElementById('remarks').value,
+        privacyConsent: document.getElementById('privacyConsent').checked,
+        selfie: capturedSelfieData,
+        location: loc
+      };
+
+      try {
+        const r = await runAppsScript('submitAttendance', [p], 2);
+        const nowStr = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+        notice('formNotice', r.message, true);
+        showSubmissionResultModal({
+          isSuccess: true,
+          title: actionLabel + ' Successful!',
+          message: r.message,
+          details: [
+            { label: 'Employee', value: empNameVal + ' (' + empIdVal + ')' },
+            { label: 'Activity', value: actionLabel },
+            { label: 'Role', value: roleVal },
+            { label: 'Recorded At', value: nowStr },
+            { label: 'Location', value: 'SM City Batangas (' + (loc.distance || 0) + 'm)' }
+          ]
+        });
+
+        const nextAction = r.status === 'IN' ? 'OUT' : 'IN';
+        document.getElementById('action').value = nextAction;
+        const s = document.getElementById('employeeLookupStatus');
+        s.textContent = nextAction === 'OUT'
+          ? 'Verified: ' + empNameVal + ' • Timed in at ' + nowStr + ' (Next entry auto-set to Time Out)'
+          : 'Verified: ' + empNameVal + ' • Timed out at ' + nowStr + ' (Next entry auto-set to Time In)';
+        s.style.color = nextAction === 'OUT' ? '#166534' : '#92400e';
+
+        document.getElementById('remarks').value = '';
+        retakeSelfie();
+      } catch (err) {
+        failSubmission(friendlyErrorMessage(err));
+      } finally {
+        b.disabled = false;
+        b.textContent = 'Submit Attendance';
+      }
+    }
+
+    function buildCell(label, text) {
+      const td = document.createElement('td');
+      td.setAttribute('data-label', label);
+      td.textContent = text;
+      return td;
+    }
+
+    function buildLocationCell(label, locStr) {
+      const td = document.createElement('td');
+      td.setAttribute('data-label', label);
+      if (!locStr) {
+        td.textContent = '—';
+        return td;
+      }
+
+      const wrap = document.createElement('div');
+      wrap.className = 'proof-wrap';
+
+      const addrDiv = document.createElement('div');
+      addrDiv.className = 'proof-addr';
+      const cleanAddr = locStr.replace(/\s*\([^)]*\)\s*$/, '').trim();
+      addrDiv.textContent = cleanAddr || locStr;
+      addrDiv.title = locStr;
+      wrap.appendChild(addrDiv);
+
+      const match = locStr.match(/(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/);
+      const coords = match ? (match[1] + ',' + match[2]) : locStr.split('(')[0].trim();
+      const map = document.createElement('a');
+      map.href = 'https://www.google.com/maps?q=' + encodeURIComponent(coords);
+      map.target = '_blank';
+      map.rel = 'noopener noreferrer';
+      map.className = 'link-btn';
+      map.textContent = 'Open Map';
+      map.title = locStr;
+      wrap.appendChild(map);
+
+      td.appendChild(wrap);
+      return td;
+    }
+
+    function renderRecordsTable(tbody, rows, fallbackId, fallbackName, emptyColspan, emptyMessage) {
+      tbody.innerHTML = '';
+      rows.forEach(r => {
+        const tr = document.createElement('tr');
+        tr.appendChild(buildCell('Date', r.date || '—'));
+        tr.appendChild(buildCell('Employee ID', r.employeeId || fallbackId || '—'));
+        tr.appendChild(buildCell('Name', r.employeeName || fallbackName || '—'));
+        tr.appendChild(buildCell('Role', r.role || '—'));
+        tr.appendChild(buildCell('Time In', formatTime12(r.timeIn)));
+        tr.appendChild(buildCell('Time Out', formatTime12(r.timeOut)));
+        tr.appendChild(buildCell('Worked Hours', r.workedHours || '—'));
+        tr.appendChild(buildLocationCell('In Location', r.timeInLocation));
+        tr.appendChild(buildLocationCell('Out Location', r.timeOutLocation));
+        tr.appendChild(buildCell('Remarks', r.remarks || '—'));
+        tbody.appendChild(tr);
+      });
+
+      if (!rows.length) {
+        const tr = document.createElement('tr');
+        tr.className = 'empty-row';
+        tr.innerHTML = '<td colspan="' + emptyColspan + '" class="empty">' + emptyMessage + '</td>';
+        tbody.appendChild(tr);
+      }
+    }
+
+    async function loadDashboard() {
+      const id = document.getElementById('dashId').value.trim();
+      const pin = document.getElementById('dashPin').value.trim();
+      const month = document.getElementById('dashMonth').value;
+      const body = document.getElementById('dashRows');
+      const loadBtn = document.getElementById('dashLoadBtn');
+      const sheetLinkEl = document.getElementById('dashSheetLink');
+
+      body.innerHTML = '';
+      sheetLinkEl.innerHTML = '';
+      document.getElementById('dashContent').classList.add('hidden');
+
+      if (!id) { notice('dashNotice', 'Enter your Employee ID.', false); return; }
+      if (!pin) { notice('dashNotice', 'Enter your Employee PIN.', false); return; }
+      if (!month) { notice('dashNotice', 'Select a month.', false); return; }
+
+      loadBtn.disabled = true;
+      notice('dashNotice', 'Verifying PIN & loading your attendance records...', true);
+
+      try {
+        const r = await runAppsScript('getEmployeeDashboard', [id, pin, month], 2);
+        document.getElementById('dashNotice').style.display = 'none';
+        document.getElementById('dashContent').classList.remove('hidden');
+        document.getElementById('dashName').textContent = 'Personal Attendance Sheet: ' + r.employeeName + ' (' + r.employeeId + ') • ' + r.month;
+
+        if (r.personalSheetUrl) {
+          const a = document.createElement('a');
+          a.href = r.personalSheetUrl;
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          a.className = 'link-btn';
+          a.textContent = 'Open My Google Sheet (' + r.month + ')';
+          sheetLinkEl.appendChild(a);
+        }
+
+        const sum = r.summary || { present: 0, totalHours: '0:00', early: 0 };
+        document.getElementById('sumPresent').textContent = sum.present;
+        document.getElementById('sumHours').textContent = sum.totalHours;
+        document.getElementById('sumEarly').textContent = sum.early;
+
+        renderRecordsTable(
+          body,
+          r.records,
+          r.employeeId,
+          r.employeeName,
+          10,
+          'No attendance records found for your ID in ' + r.month + '.'
+        );
+      } catch (e) {
+        document.getElementById('dashContent').classList.add('hidden');
+        document.getElementById('dashName').textContent = 'Enter your Employee ID and personal PIN to view only your own attendance records.';
+        notice('dashNotice', friendlyErrorMessage(e), false);
+      } finally {
+        loadBtn.disabled = false;
+      }
+    }
+
+    function switchAdminView(view) {
+      document.getElementById('adminLogsView').classList.toggle('hidden', view !== 'logs');
+      document.getElementById('adminEmployeesView').classList.toggle('hidden', view !== 'employees');
+      document.getElementById('adminQrView').classList.toggle('hidden', view !== 'qr');
+      document.getElementById('adminServerView').classList.toggle('hidden', view !== 'server');
+      document.getElementById('subTabLogs').classList.toggle('active', view === 'logs');
+      document.getElementById('subTabEmployees').classList.toggle('active', view === 'employees');
+      document.getElementById('subTabQr').classList.toggle('active', view === 'qr');
+      document.getElementById('subTabServer').classList.toggle('active', view === 'server');
+
+      if (view === 'qr') {
+        renderQrInto('adminQrCodeContainer', 240);
+        document.getElementById('adminQrUrlText').textContent = TRACKER_PUBLIC_URL;
+      }
+      if (view === 'server') {
+        document.getElementById('apiUrlInput').value = getActiveApiUrl();
+      }
+    }
+
+    function filterAdminLogs() {
+      const q = (document.getElementById('adminLogSearch').value || '').trim().toLowerCase();
+      const dateVal = (document.getElementById('adminLogDateFilter').value || '').trim();
+
+      const filtered = allAdminResponses.filter(r => {
+        if (dateVal && String(r.date || '').slice(0, 10) !== dateVal) return false;
+        if (!q) return true;
+        const haystack = [
+          r.date,
+          r.employeeId,
+          r.employeeName,
+          r.role,
+          r.remarks,
+          r.timeInLocation,
+          r.timeOutLocation
+        ].join(' ').toLowerCase();
+        return haystack.includes(q);
+      });
+
+      const countEl = document.getElementById('logsCountLabel');
+      if (countEl) {
+        countEl.textContent = filtered.length === allAdminResponses.length
+          ? 'Showing all ' + allAdminResponses.length + ' record(s)'
+          : 'Showing ' + filtered.length + ' of ' + allAdminResponses.length + ' record(s)';
+      }
+
+      const emptyMsg = allAdminResponses.length
+        ? 'No attendance logs match your search filter.'
+        : 'No attendance responses recorded yet.';
+      renderRecordsTable(document.getElementById('responseRows'), filtered, '', '', 10, emptyMsg);
+    }
+
+    function clearAdminLogSearch() {
+      document.getElementById('adminLogSearch').value = '';
+      document.getElementById('adminLogDateFilter').value = '';
+      filterAdminLogs();
+    }
+
+    function filterAdminEmployees() {
+      const q = (document.getElementById('adminEmpSearch').value || '').trim().toLowerCase();
+      const filtered = allAdminEmployees.filter(emp => {
+        if (!q) return true;
+        const statusText = String(emp.active || 'YES').toUpperCase() === 'YES' ? 'active' : 'inactive';
+        const haystack = [emp.employeeId, emp.employeeName, statusText].join(' ').toLowerCase();
+        return haystack.includes(q);
+      });
+      renderEmployeesTable(filtered);
+    }
+
+    function clearAdminEmpSearch() {
+      document.getElementById('adminEmpSearch').value = '';
+      filterAdminEmployees();
+    }
+
+    function editEmployeeRow(emp) {
+      document.getElementById('empFormMode').value = 'edit';
+      document.getElementById('empFormHeading').textContent = 'Edit Employee: ' + emp.employeeId;
+      document.getElementById('empFormSubheading').textContent = 'Update the employee\'s name, PIN, or active status.';
+      const idInput = document.getElementById('newEmpId');
+      idInput.value = emp.employeeId;
+      idInput.readOnly = true;
+
+      document.getElementById('newEmpName').value = emp.employeeName;
+      document.getElementById('newEmpPin').value = emp.employeePin;
+      document.getElementById('newEmpActive').value = String(emp.active || 'YES').toUpperCase() === 'NO' ? 'NO' : 'YES';
+
+      document.getElementById('addEmpBtn').textContent = 'Save Changes';
+      document.getElementById('cancelEditEmpBtn').classList.remove('hidden');
+      document.getElementById('addEmpNotice').style.display = 'none';
+      document.getElementById('adminEmployeesView').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function resetEmployeeForm() {
+      document.getElementById('empFormMode').value = 'add';
+      document.getElementById('empFormHeading').textContent = 'Add New Employee';
+      document.getElementById('empFormSubheading').textContent = 'Register a new employee ID and default personal PIN for attendance and dashboard access.';
+      document.getElementById('addEmployeeForm').reset();
+      const idInput = document.getElementById('newEmpId');
+      idInput.readOnly = false;
+      document.getElementById('newEmpPin').value = '1234';
+      document.getElementById('newEmpActive').value = 'YES';
+      document.getElementById('addEmpBtn').textContent = 'Add Employee';
+      document.getElementById('cancelEditEmpBtn').classList.add('hidden');
+    }
+
+    function renderEmployeesTable(list) {
+      const tbody = document.getElementById('employeeDirectoryRows');
+      document.getElementById('empCount').textContent = list.length === allAdminEmployees.length
+        ? list.length
+        : list.length + ' of ' + allAdminEmployees.length;
+      tbody.innerHTML = '';
+
+      list.forEach(emp => {
+        const tr = document.createElement('tr');
+        tr.appendChild(buildCell('Employee ID', emp.employeeId || '—'));
+        tr.appendChild(buildCell('Employee Name', emp.employeeName || '—'));
+
+        const statusTd = document.createElement('td');
+        statusTd.setAttribute('data-label', 'Status');
+        const badge = document.createElement('span');
+        const isYes = String(emp.active || 'YES').toUpperCase() === 'YES';
+        badge.className = 'badge ' + (isYes ? 'badge-yes' : 'badge-no');
+        badge.textContent = isYes ? 'ACTIVE' : 'INACTIVE';
+        statusTd.appendChild(badge);
+        tr.appendChild(statusTd);
+
+        tr.appendChild(buildCell('Personal PIN', emp.employeePin || '—'));
+
+        const sheetTd = document.createElement('td');
+        sheetTd.setAttribute('data-label', 'Personal Sheet');
+        if (emp.personalSheetUrl) {
+          const link = document.createElement('a');
+          link.href = emp.personalSheetUrl;
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          link.className = 'link-btn';
+          link.textContent = 'Open Sheet';
+          sheetTd.appendChild(link);
+        } else {
+          sheetTd.textContent = 'Not checked yet';
+        }
+        tr.appendChild(sheetTd);
+
+        const actionTd = document.createElement('td');
+        actionTd.setAttribute('data-label', 'Action');
+        const editBtn = document.createElement('button');
+        editBtn.type = 'button';
+        editBtn.className = 'mini-btn';
+        editBtn.textContent = 'Edit';
+        editBtn.onclick = () => editEmployeeRow(emp);
+        actionTd.appendChild(editBtn);
+        tr.appendChild(actionTd);
+
+        tbody.appendChild(tr);
+      });
+
+      if (!list.length) {
+        const tr = document.createElement('tr');
+        tr.className = 'empty-row';
+        const emptyMsg = allAdminEmployees.length
+          ? 'No employees match your search.'
+          : 'No employees found in directory.';
+        tr.innerHTML = '<td colspan="6" class="empty">' + emptyMsg + '</td>';
+        tbody.appendChild(tr);
+      }
+    }
+
+    async function loadResponses() {
+      const pin = document.getElementById('adminPin').value;
+      const btn = document.getElementById('adminUnlockBtn');
+      if (!pin) {
+        notice('responseNotice', 'Please enter the Administrator PIN.', false);
+        return;
+      }
+
+      if (!getActiveApiUrl()) {
+        document.getElementById('adminServerView').classList.remove('hidden');
+        notice('responseNotice', 'Paste your Google Apps Script /exec URL below and click Test & Save first.', false);
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Verifying...';
+
+      try {
+        const rows = await runAppsScript('getResponses', [pin], 2);
+        document.getElementById('responseNotice').style.display = 'none';
+        document.getElementById('adminUnlockedArea').classList.remove('hidden');
+        switchAdminView('logs');
+
+        allAdminResponses = rows || [];
+        filterAdminLogs();
+
+        runAppsScript('getSpreadsheetUrl', [pin], 2).then(url => {
+          const a = document.createElement('a');
+          a.href = url;
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          a.className = 'link-btn';
+          a.textContent = 'Open Master Google Spreadsheet (Attendance, Employees & Access Log)';
+          document.getElementById('sheetLink').innerHTML = '';
+          document.getElementById('sheetLink').appendChild(a);
+        }).catch(() => {});
+
+        runAppsScript('getEmployeesList', [pin], 2).then(empList => {
+          allAdminEmployees = empList || [];
+          filterAdminEmployees();
+        }).catch(() => {});
+      } catch (e) {
+        document.getElementById('adminUnlockedArea').classList.add('hidden');
+        notice('responseNotice', friendlyErrorMessage(e), false);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Unlock Admin Panel';
+      }
+    }
+
+    async function submitEmployeeForm(e) {
+      e.preventDefault();
+      const pin = document.getElementById('adminPin').value;
+      const btn = document.getElementById('addEmpBtn');
+      const mode = document.getElementById('empFormMode').value;
+
+      const employeeData = {
+        employeeId: document.getElementById('newEmpId').value,
+        employeeName: document.getElementById('newEmpName').value,
+        employeePin: document.getElementById('newEmpPin').value,
+        active: document.getElementById('newEmpActive').value
+      };
+
+      btn.disabled = true;
+      btn.textContent = mode === 'edit' ? 'Saving Changes...' : 'Adding Employee...';
+      document.getElementById('addEmpNotice').style.display = 'none';
+
+      try {
+        const method = mode === 'edit' ? 'updateEmployeeDetails' : 'addNewEmployee';
+        const res = await runAppsScript(method, [pin, employeeData], 2);
+        notice('addEmpNotice', res.message, true);
+        resetEmployeeForm();
+        if (res.employees) {
+          allAdminEmployees = res.employees;
+          filterAdminEmployees();
+        }
+      } catch (err) {
+        btn.textContent = mode === 'edit' ? 'Save Changes' : 'Add Employee';
+        notice('addEmpNotice', friendlyErrorMessage(err), false);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    (function init() {
+      const ua = navigator.userAgent || '';
+      if (/FBAN|FBAV|Messenger|Instagram|Viber|Line\//i.test(ua)) {
+        document.getElementById('inAppBrowserBanner').classList.remove('hidden');
+      }
+      const d = new Date();
+      document.getElementById('dashMonth').value = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+      autoStartLocationIfPermitted();
+    })();
+  </script>
+</body>
+</html>
